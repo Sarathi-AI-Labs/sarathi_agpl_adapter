@@ -24,7 +24,14 @@ class FakeDB:
 		self.writes = []
 
 	def exists(self, kind, name):
-		return kind == "DocType" and name in self.doctypes
+		return name in self.doctypes if kind == "DocType" else bool(self.values.get((kind, name)))
+
+	def get_value(self, doctype, name, field):
+		return self.values.get((doctype, name, field))
+
+	def set_value(self, doctype, name, field, value):
+		self.writes.append((doctype, name, field, value))
+		self.values[(doctype, name, field)] = value
 
 	def get_single_value(self, doctype, field):
 		return self.values.get((doctype, field))

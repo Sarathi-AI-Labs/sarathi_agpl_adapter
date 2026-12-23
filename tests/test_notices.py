@@ -35,7 +35,9 @@ def test_a_strange_release_value_is_ignored_not_put_into_a_link(monkeypatch, bad
 def test_each_installed_optional_app_is_listed_with_licence_and_upstream_source():
 	apps = {a["name"]: a for a in notices.links(BOTH)["apps"]}
 	assert set(apps) == {"crm", "helpdesk"}
-	assert apps["crm"]["licence"] == "AGPL-3.0" and apps["crm"]["source_url"] == "https://github.com/frappe/crm"
+	assert (
+		apps["crm"]["licence"] == "AGPL-3.0" and apps["crm"]["source_url"] == "https://github.com/frappe/crm"
+	)
 
 
 def test_a_lite_site_shows_nothing_at_all():
@@ -51,7 +53,9 @@ def test_the_footer_names_the_apps_and_links_the_source():
 
 def test_website_context_appends_to_the_existing_footer(monkeypatch):
 	monkeypatch.setattr(notices, "footer_html", lambda get_installed=None: "<span>X</span>")
-	assert notices.update_website_context({"footer_powered": "Sarathi"}) == {"footer_powered": "Sarathi <span>X</span>"}
+	assert notices.update_website_context({"footer_powered": "Sarathi"}) == {
+		"footer_powered": "Sarathi <span>X</span>"
+	}
 
 
 def test_website_context_is_untouched_when_there_is_nothing_to_add(monkeypatch):

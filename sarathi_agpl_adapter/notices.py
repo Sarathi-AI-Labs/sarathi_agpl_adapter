@@ -36,7 +36,10 @@ def links(get_installed=None) -> dict:
 	if current == DEVELOPMENT:
 		source, notices = f"{REPO}/tree/develop", f"{REPO}/releases"
 	else:
-		source, notices = f"{REPO}/releases/tag/{current}", f"{REPO}/releases/download/{current}/{NOTICES_FILE}"
+		source, notices = (
+			f"{REPO}/releases/tag/{current}",
+			f"{REPO}/releases/download/{current}/{NOTICES_FILE}",
+		)
 	apps = [
 		{"name": a.name, "title": a.title, "licence": a.licence, "source_url": a.source_url}
 		for a in installed_optional(get_installed)

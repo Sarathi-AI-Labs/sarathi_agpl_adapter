@@ -37,7 +37,11 @@ def test_the_package_imports_cleanly_on_a_site_without_the_optional_apps():
 	from conftest import install_fake_frappe
 
 	install_fake_frappe(["frappe", "erpnext"])
-	for name in ("sarathi_agpl_adapter.hooks", "sarathi_agpl_adapter.install", "sarathi_agpl_adapter.notices"):
+	for name in (
+		"sarathi_agpl_adapter.hooks",
+		"sarathi_agpl_adapter.install",
+		"sarathi_agpl_adapter.notices",
+	):
 		sys.modules.pop(name, None)
 		__import__(name)
 	assert not (OPTIONAL & set(sys.modules))
