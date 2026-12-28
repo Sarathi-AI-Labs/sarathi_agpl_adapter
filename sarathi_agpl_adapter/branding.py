@@ -12,14 +12,17 @@ from sarathi_agpl_adapter.optional_apps import APPS, installed
 
 
 def apply() -> dict[str, str]:
-	"""Set the brand names. Returns {app: "set" | "unchanged" | "skipped: <why>"}."""
+	"""Set the brand names. Returns {app: "set" | "unchanged" | "has no brand setting" | "skipped: <why>"}."""
 	result = {}
 	for name, app in APPS.items():
 		if not installed(name):
 			result[name] = "skipped: app not installed"
 			continue
-		if not app.branding_doctype or not frappe.db.exists("DocType", app.branding_doctype):
-			result[name] = f"skipped: no {app.branding_doctype or 'settings'} DocType"
+		if not app.branding_doctype:
+			result[name] = "has no brand setting"
+			continue
+		if not frappe.db.exists("DocType", app.branding_doctype):
+			result[name] = f"skipped: no {app.branding_doctype} DocType"
 			continue
 		if not frappe.get_meta(app.branding_doctype).has_field(app.branding_field):
 			result[name] = f"skipped: {app.branding_doctype} has no field {app.branding_field}"

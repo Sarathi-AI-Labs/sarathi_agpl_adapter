@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Source code and notices for the optional apps (story P5-13, architecture sections 8.2 and 8.3).
 
-AGPL-3.0 section 13 says: a user who talks to the program over a network must be offered its source. Every site that has CRM
-or Helpdesk therefore shows, in the desk About dialog and in the website footer:
+AGPL-3.0 section 13 says: a user who talks to the program over a network must be offered its source. Every site that has one
+of these apps therefore shows, in the desk About dialog and in the website footer:
 
 - the licence of each optional app that is installed (AGPL-3.0) and a link to its upstream source;
 - **Source code** and **Open-source notices** for the running release, the same release page the GPL adapter links to,
