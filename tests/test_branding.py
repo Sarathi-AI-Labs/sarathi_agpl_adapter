@@ -16,7 +16,8 @@ def load(installed, doctypes=FIELDS, values=None):
 
 def test_the_brand_name_is_set_on_each_installed_app():
 	b = load(["crm", "helpdesk"])
-	assert b.apply() == {"crm": "set", "helpdesk": "set"}
+	result = b.apply()
+	assert result["crm"] == result["helpdesk"] == "set"
 	import frappe
 
 	assert ("FCRM Settings", "brand_name", "Sarathi CRM") in frappe.db.writes
@@ -58,3 +59,12 @@ def test_a_field_renamed_upstream_is_skipped_and_verify_fails_loudly():
 def test_verify_passes_on_a_lite_site_and_after_a_good_install():
 	load(["frappe"]).verify()
 	load(["crm", "helpdesk"]).verify()
+
+
+def test_an_app_without_a_brand_setting_is_left_alone_and_is_no_failure():
+	b = load(["telephony", "raven"])
+	result = b.apply()
+	import frappe
+
+	assert result["telephony"] == result["raven"] == "has no brand setting" and frappe.db.writes == []
+	b.verify()

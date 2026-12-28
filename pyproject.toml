@@ -4,7 +4,7 @@ name = "sarathi_agpl_adapter"
 authors = [
     { name = "Sarathi-AI-Labs", email = "noreply@sarathi-ai-labs.invalid"}
 ]
-description = "Sarathi changes for the optional AGPL apps (CRM, Helpdesk)"
+description = "Sarathi changes for the optional AGPL apps (CRM, Helpdesk, Telephony, Raven)"
 requires-python = ">=3.14"
 readme = "README.md"
 dynamic = ["version"]

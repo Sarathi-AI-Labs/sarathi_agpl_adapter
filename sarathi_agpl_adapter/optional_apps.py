@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """The optional apps this adapter serves, and the guard that keeps every other site safe (story P5-13, architecture section 4.4).
 
-CRM and Helpdesk are AGPL-3.0 apps that live in the suite image only. Every Sarathi change for them lives here, in this one
+CRM, Helpdesk, Telephony and Raven are AGPL-3.0 apps that live in the suite image only. Every Sarathi change for them lives here, in this one
 public AGPL adapter, so the GPL adapter (sarathi_erp_adapter) never names them and stays correct on a site that has only the
 lite apps.
 
@@ -10,7 +10,7 @@ The rule for any code in this repository that touches an optional app:
 1. ask `installed("crm")` first, and do nothing when it is False;
 2. import the app's own modules inside the function that needs them, never at the top of a file.
 
-`tests/test_import_guard.py` fails the build if a top-level import of `crm` or `helpdesk` appears.
+`tests/test_import_guard.py` fails the build if a top-level import of one of them appears.
 """
 
 from collections.abc import Callable
@@ -19,14 +19,15 @@ from functools import wraps
 
 # Where to read the source of the running image. The pins are in the platform repo's release.yaml; the release page lists
 # every app at its exact tag (AGPL section 13 and the source offer, architecture section 8.2).
-UPSTREAM = "https://github.com/frappe"
+GITHUB = "https://github.com"
 
 
 @dataclass(frozen=True)
 class OptionalApp:
 	name: str  # the Frappe app name
 	title: str  # what the user sees
-	repo: str  # upstream source repository
+	repo: str  # source repository
+	owner: str = "frappe"
 	licence: str = "AGPL-3.0"
 	branding_doctype: str = ""  # the Single DocType that holds the brand name, if the app has one
 	branding_field: str = "brand_name"
@@ -34,7 +35,7 @@ class OptionalApp:
 
 	@property
 	def source_url(self) -> str:
-		return f"{UPSTREAM}/{self.repo}"
+		return f"{GITHUB}/{self.owner}/{self.repo}"
 
 
 APPS: dict[str, OptionalApp] = {
@@ -52,6 +53,8 @@ APPS: dict[str, OptionalApp] = {
 		branding_doctype="HD Settings",
 		brand_name="Sarathi Helpdesk",
 	),
+	"telephony": OptionalApp(name="telephony", title="Calling", repo="telephony", owner="Sarathi-AI-Labs"),
+	"raven": OptionalApp(name="raven", title="Raven", repo="raven"),
 }
 
 

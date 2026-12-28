@@ -17,17 +17,22 @@ def test_a_site_with_only_the_lite_apps_has_no_optional_app():
 
 def test_an_unknown_name_is_never_installed_even_if_the_site_has_it():
 	assert not oa.installed("erpnext", lambda: ["erpnext"])
-	assert not oa.installed("raven", lambda: ["raven"])
+	assert not oa.installed("made_up", lambda: ["made_up"])
 
 
 def test_installed_optional_is_in_a_fixed_order_whatever_the_site_order():
-	names = [a.name for a in oa.installed_optional(lambda: ["helpdesk", "crm"])]
-	assert names == ["crm", "helpdesk"]
+	names = [a.name for a in oa.installed_optional(lambda: ["raven", "telephony", "helpdesk", "crm"])]
+	assert names == ["crm", "helpdesk", "telephony", "raven"]
 
 
-def test_every_optional_app_is_agpl_with_an_upstream_source_link():
-	for app in oa.APPS.values():
-		assert app.licence == "AGPL-3.0" and app.source_url == f"https://github.com/frappe/{app.repo}"
+def test_every_optional_app_is_agpl_and_links_the_source_that_is_really_in_the_build():
+	assert {a.licence for a in oa.APPS.values()} == {"AGPL-3.0"}
+	assert {a.name: a.source_url for a in oa.APPS.values()} == {
+		"crm": "https://github.com/frappe/crm",
+		"helpdesk": "https://github.com/frappe/helpdesk",
+		"telephony": "https://github.com/Sarathi-AI-Labs/telephony",  # our fork, not Frappe's
+		"raven": "https://github.com/frappe/raven",
+	}
 
 
 def test_a_guarded_function_does_nothing_when_the_app_is_missing(monkeypatch):
