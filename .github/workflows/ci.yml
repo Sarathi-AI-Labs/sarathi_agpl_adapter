@@ -1,0 +1,94 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  headers:
+    name: Licence headers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check LICENSE and SPDX headers
+        run: python3 .github/scripts/check_headers.py --expect AGPL-3.0-only
+
+  lint:
+    name: Lint (pre-commit hooks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run every hook in .pre-commit-config.yaml (ruff, prettier, eslint and the file checks)
+        run: |
+          python3 -m pip install pre-commit==4.3.0
+          pre-commit run --all-files --show-diff-on-failure
+
+  repo-tests:
+    name: Repository tests (scripts and workflows)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Run pytest
+        run: |
+          python3 -m pip install pytest pyyaml
+          python3 -m pytest tests -q
+
+  suite-image-note:
+    # The suite image (frappe_docker image with the pinned base apps plus CRM and Helpdesk, tag suite-develop-latest) is
+    # published by the platform repo's build-suite.yml (story P5-12). Until the repository variable SUITE_IMAGE is set the bench
+    # tests cannot run here.
+    name: Bench tests need the suite image
+    if: vars.SUITE_IMAGE == ''
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "Bench tests skipped: set the repository variable SUITE_IMAGE (for example ghcr.io/sarathi-ai-labs/sarathi-erp:suite-develop-latest) once build-suite.yml has published an image." >> "$GITHUB_STEP_SUMMARY"
+
+  bench-tests:
+    # bench run-tests on a suite site: every lite app plus CRM and Helpdesk, and both Sarathi adapters (architecture section 4.4).
+    name: bench run-tests (suite site)
+    if: vars.SUITE_IMAGE != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container:
+      image: ${{ vars.SUITE_IMAGE }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ github.token }}
+    services:
+      db:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: ci-only-not-a-secret
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=5s --health-retries=20
+      redis:
+        image: valkey/valkey:9
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: sarathi_agpl_adapter
+      - name: Link this adapter into the bench and create the site
+        working-directory: /home/frappe/frappe-bench
+        run: |
+          set -eu
+          bench get-app --soft-link "$GITHUB_WORKSPACE/sarathi_agpl_adapter"
+          bench set-config -g db_host db
+          bench set-config -g redis_cache redis://redis:6379
+          bench set-config -g redis_queue redis://redis:6379
+          bench set-config -g redis_socketio redis://redis:6379
+          bench new-site test.localhost --db-host db --db-root-username root --db-root-password ci-only-not-a-secret \
+            --admin-password ci-only-not-a-secret --mariadb-user-host-login-scope=% \
+            --install-app erpnext --install-app india_compliance --install-app whatsapp --install-app crm --install-app helpdesk \
+            --install-app sarathi_erp_adapter --install-app sarathi_agpl_adapter
+          bench --site test.localhost set-config allow_tests true
+      - name: bench run-tests
+        working-directory: /home/frappe/frappe-bench
+        run: bench --site test.localhost run-tests --app sarathi_agpl_adapter

@@ -1,0 +1,6 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<svg width="300" height="300" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="300" height="300" rx="86" fill="#F87103"/>
+<path d="M108 76c-8-8-20-8-27 0l-9 10c-8 9-10 22-6 34 19 54 60 95 114 114 12 4 25 2 34-6l10-9c8-7 8-19 0-27l-25-25c-7-7-18-8-26-2l-14 11c-20-9-37-26-46-46l11-14c6-8 5-19-2-26l-14-14Z" fill="#fff"/>
+<path d="M170 84c25 3 44 22 47 47M170 54c42 3 74 35 77 77" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+</svg>
