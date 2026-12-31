@@ -77,6 +77,9 @@ def _sqlite_helpdesk_search(upstream):
 	from frappe.search.sqlite_search import build_index
 
 	class SarathiHelpdeskSearch(upstream):
+		# Helpdesk drops every letter that is not A to Z. Drop the signs instead, so that Hindi and other scripts can be searched.
+		unsafe_chars = re.compile(r"[\x00-\x2f\x3a-\x40\x5b-\x60\x7b-\xbf\u0964\u0965\u2010-\u206f]")
+
 		def index_exists(self):
 			return (
 				True  # Frappe builds and repairs the index, so Helpdesk's own scheduled job has nothing to do
@@ -87,7 +90,7 @@ def _sqlite_helpdesk_search(upstream):
 
 		def search(self, query, start=0, page_length=5, highlight=False):
 			"""`query` is what helpdesk.search.search made of the words: `(%reset%|reset*) pass*`, or joined by `|` for any word."""
-			words = list(dict.fromkeys(re.findall(r"[a-z0-9]+", query)))
+			words = list(dict.fromkeys(re.findall(r"[^\s()%|*]+", query)))
 			found = ArticleIndex().find(words, any_word=" " not in query)
 			docs = [
 				frappe._dict(id=row["id"], subject=_bold(row["title"]), description=_bold(row["content"]))

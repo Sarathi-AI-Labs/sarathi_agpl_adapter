@@ -105,6 +105,11 @@ class TestArticleSearch(IntegrationTestCase):
 		name = self.article()
 		self.assertEqual(names(self.search("quagga fre")), [name])
 
+	def test_an_article_in_hindi_is_found(self):
+		name = self.article(title="पासवर्ड कैसे बदलें", content="<p>सेटिंग्स खोलें</p>")
+		self.assertEqual(names(self.search("पासवर्ड")), [name])
+		self.assertEqual(names(self.search("सेटिंग्स खोलें")), [name])
+
 	def test_a_plural_or_a_small_typing_error_still_finds_the_article(self):
 		name = self.article()
 		self.build()
