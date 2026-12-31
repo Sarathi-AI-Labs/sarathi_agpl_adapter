@@ -10,7 +10,8 @@ never names these apps and works the same on a site that has only the lite apps.
 - Code that touches CRM or Helpdesk checks `installed("crm")` first and imports the app's modules inside the function that needs them
   (`tests/test_import_guard.py` fails the build otherwise).
 - What it does today: sets the brand name each optional app shows, gives Telephony a **Calling** icon on the home page, lets
-  Helpdesk search its help articles without RediSearch (`article_search.py`), and shows the AGPL source offer and notices
+  Helpdesk search its help articles without RediSearch (`article_search.py`), gives everybody Raven is meant for its icon and role
+  (`raven_access.py`), and shows the AGPL source offer and notices
   (desk About dialog and website footer), only on a site where an optional app is installed.
 
 ## Source offer (AGPL-3.0 section 13)

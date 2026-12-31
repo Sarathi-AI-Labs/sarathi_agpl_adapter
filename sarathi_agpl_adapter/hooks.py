@@ -38,3 +38,6 @@ after_migrate = "sarathi_agpl_adapter.install.after_migrate"
 sqlite_search = ["sarathi_agpl_adapter.article_search.ArticleIndex"]
 before_request = ["sarathi_agpl_adapter.article_search.use_sqlite"]
 before_job = ["sarathi_agpl_adapter.article_search.use_sqlite"]
+
+# Raven's role is saved with the person, or Raven opens nothing for them (P8-24, raven_access.py).
+doc_events = {"User": {"validate": "sarathi_agpl_adapter.raven_access.add_role"}}
