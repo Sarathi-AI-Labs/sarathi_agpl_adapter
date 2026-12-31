@@ -52,4 +52,9 @@ def install_fake_frappe(installed=(), doctypes=None, values=None):
 
 	frappe.throw = throw
 	sys.modules["frappe"] = frappe
+	# Frappe's search engine, which article_search.py builds on; the bench tests use the real one.
+	engine = types.ModuleType("frappe.search.sqlite_search")
+	engine.SQLiteSearch = type("SQLiteSearch", (), {})
+	sys.modules["frappe.search"] = types.ModuleType("frappe.search")
+	sys.modules["frappe.search.sqlite_search"] = engine
 	return frappe

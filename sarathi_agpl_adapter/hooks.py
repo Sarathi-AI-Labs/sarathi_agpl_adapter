@@ -33,3 +33,8 @@ update_website_context = "sarathi_agpl_adapter.notices.update_website_context"
 
 after_install = "sarathi_agpl_adapter.install.after_install"
 after_migrate = "sarathi_agpl_adapter.install.after_migrate"
+
+# Help articles are searched with Frappe's SQLite search, because Valkey has no RediSearch (P8-23, article_search.py).
+sqlite_search = ["sarathi_agpl_adapter.article_search.ArticleIndex"]
+before_request = ["sarathi_agpl_adapter.article_search.use_sqlite"]
+before_job = ["sarathi_agpl_adapter.article_search.use_sqlite"]
