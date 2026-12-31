@@ -9,7 +9,9 @@ never names these apps and works the same on a site that has only the lite apps.
 - It needs `sarathi_erp_adapter` installed first (`required_apps`).
 - Code that touches CRM or Helpdesk checks `installed("crm")` first and imports the app's modules inside the function that needs them
   (`tests/test_import_guard.py` fails the build otherwise).
-- What it does today: sets the brand name each optional app shows, gives Telephony a **Calling** icon on the home page, and shows the AGPL source offer and notices
+- What it does today: sets the brand name each optional app shows, gives Telephony a **Calling** icon on the home page, lets
+  Helpdesk search its help articles without RediSearch (`article_search.py`), gives everybody Raven is meant for its icon and role
+  (`raven_access.py`), and shows the AGPL source offer and notices
   (desk About dialog and website footer), only on a site where an optional app is installed.
 
 ## Source offer (AGPL-3.0 section 13)
@@ -26,7 +28,7 @@ python3 -m pip install pytest
 python3 -m pytest tests -q          # unit tests, no bench needed
 ```
 
-The bench tests (`bench --site <suite site> run-tests --app sarathi_agpl_adapter`) run in CI on the suite image once the repository
+The bench tests (`bench --site <suite site> run-tests --app sarathi_agpl_adapter`, in `sarathi_agpl_adapter/tests/`) run in CI on the suite image once the repository
 variable `SUITE_IMAGE` is set (platform story P5-12).
 
 ## Contributing
